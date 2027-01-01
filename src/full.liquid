@@ -1,15 +1,9 @@
-{% comment %}
-  Full Layout (800x480) - Servarr Dashboard
-  Supports: Dashboard mode (3-column) and Calendar modes (Daily, Weekly, Monthly)
-  Supports: Sonarr, Radarr, Lidarr, Readarr, Prowlarr
-{% endcomment %}
-
-{% assign display_mode = trmnl.plugin_settings.custom_fields_values.display_mode | default: "Dashboard" | downcase %}
+{% assign display_mode = trmnl.plugin_settings.custom_fields_values.display_mode | default: "Dashboard" | downcase | replace: " - ", "_" %}
 {% assign show_queue = trmnl.plugin_settings.custom_fields_values.show_queue | default: "yes" | downcase %}
 {% assign show_calendar = trmnl.plugin_settings.custom_fields_values.show_calendar | default: "yes" | downcase %}
 {% assign show_recently_added = trmnl.plugin_settings.custom_fields_values.show_recently_added | default: "yes" | downcase %}
 {% assign show_stats = trmnl.plugin_settings.custom_fields_values.show_stats | default: "yes" | downcase %}
-{% assign max_queue = trmnl.plugin_settings.custom_fields_values.max_queue_items | default: 3 | plus: 0 %}
+{% assign max_queue = trmnl.plugin_settings.custom_fields_values.max_queue_items | default: 5 | plus: 0 %}
 {% assign max_calendar_items = trmnl.plugin_settings.custom_fields_values.max_calendar_items | default: 3 | plus: 0 %}
 {% assign max_recently_added_items = trmnl.plugin_settings.custom_fields_values.max_recently_added_items | default: 3 | plus: 0 %}
 {% assign max_monthly_events_per_day = trmnl.plugin_settings.custom_fields_values.max_monthly_events_per_day | default: 2 | plus: 0 %}
@@ -20,12 +14,6 @@
 {% assign date_format = trmnl.plugin_settings.custom_fields_values.date_format | default: "relative" | downcase %}
 {% assign show_library_size = trmnl.plugin_settings.custom_fields_values.show_library_size | default: "yes" | downcase %}
 {% assign show_wanted = trmnl.plugin_settings.custom_fields_values.show_wanted | default: "yes" | downcase %}
-
-{% comment %} Count active columns for dynamic layout {% endcomment %}
-{% assign col_count = 0 %}
-{% if show_queue == "yes" %}{% assign col_count = col_count | plus: 1 %}{% endif %}
-{% if show_recently_added == "yes" or show_calendar == "yes" %}{% assign col_count = col_count | plus: 1 %}{% endif %}
-{% if show_stats == "yes" %}{% assign col_count = col_count | plus: 1 %}{% endif %}
 
 {% comment %} SVG Icons {% endcomment %}
 {%- capture icon_tv -%}<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>{%- endcapture -%}
@@ -48,194 +36,355 @@
 {%- capture logo_readarr -%}<svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 512 512"><circle cx="256" cy="256" r="256" fill="#eee" stroke="#443c3c" stroke-width="1.5"/><circle cx="256" cy="256" r="220.9" fill="#443c3c"/><circle cx="256" cy="256" r="194.3" fill="#8e2222"/><circle cx="256" cy="256" r="189.7" fill="#eee" stroke="#8e2222" stroke-width="1.5"/><circle cx="255.3" cy="256.7" r="133" fill="#443c3c"/><path d="M87.2 341s-2.5-178.7-2.9-179c.3-26.7 8.8-24 15.3-24.8 99.7 5.4 136 35.8 138.2 36.9 6.7 2.5 10.5 16 10.2 15.6.3.3 2.2 211.1 1.9 210.8 1.6 11.3-6.7 10.5-7 10.2-62.7-49.3-149.4-61.7-149.7-62-6-.5-6-7.7-6-7.7z" fill="#eee" stroke="#8e2222" stroke-width="10"/><path d="M423.5 341.4s2.5-179.1 2.9-179.5c-.3-26.7-8.8-24.1-15.3-24.9-99.7 5.4-136 35.9-138.2 37-6.7 2.5-10.5 16-10.2 15.7-.3.3-2.2 211.6-1.9 211.3-1.6 11.3 6.7 10.6 7 10.2 62.7-49.4 149.4-61.8 149.7-62.2 6-.3 6-7.6 6-7.6z" fill="#eee" stroke="#8e2222" stroke-width="10"/><path d="M85.9 369.7S83.3 191 83 190.7c.3-26.7 8.9-24 15.5-24.8 101.3 5.4 138.2 35.8 140.4 36.9 6.8 2.5 10.7 16 10.4 15.6.3.3 2.3 211.1 1.9 210.8 1.6 11.3-6.8 10.5-7.1 10.2-63.8-49.3-151.8-61.7-152.1-62-6.1-.4-6.1-7.7-6.1-7.7z" fill="#8e2222" stroke="#8e2222" stroke-width="5"/><path d="M424.8 370s2.6-179.1 2.9-179.5c-.3-26.7-8.9-24.1-15.5-24.9-101.3 5.4-138.2 35.9-140.5 37-6.8 2.5-10.7 16-10.4 15.7-.3.3-2.3 211.6-1.9 211.3-1.6 11.3 6.8 10.6 7.1 10.2 63.8-49.4 151.8-61.8 152.1-62.2 6.2-.3 6.2-7.6 6.2-7.6z" fill="#8e2222" stroke="#8e2222" stroke-width="5"/></svg>{%- endcapture -%}
 {%- capture logo_prowlarr -%}<svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 512 512"><circle cx="256" cy="256" r="245" fill="#ffe6d5"/><path d="m132 314 8 10 61 .2-8-10z" fill="#83331b"/><path d="M132 314v-26c5-.2 8-2 8-4h47c-.4.5-.6 1.1-.6 1.7 0 2.2 2.7 4 6.2 4.2v24z" fill="#f8a37b"/><path d="M167 310c1 .5 3 2 2 4l-.5.6h4c-.5-1.2-2.4-2.6-2.4-2.6s-.2-.3-1-1c-.6-.3-1.3-.6-1.8-.7m-12 0c-.5.2-1.2.6-1.7 1.2-.9.9-1 2.1-1 2.1l-.6 1h2.4c-.2-.1-.3-.3-.5-.6-.9-1.6.5-3.1 1.4-3.7m11 0c-.5.1-1.5.2-2.5.5-1.5.5-2.3 1.6-2.3 1.6s-1.6-1-3.8-1.4c-.7-.1-1.2-.2-1.5-.2 0 .7-.2 1.5-.2 1.5s-.4 1.3-1 1.7h13c-.6-.4-1-1.7-1-1.7s-.3-1.1-.3-2" fill="#da845d"/><circle cx="256" cy="256" r="245" fill="none" stroke="#e66001" stroke-width="22"/><path d="M140 336s7 9 22 7c15-2 20-21 20-21l-6-8h-36z" fill="#ef5d22"/><path d="m118 314-2 3s8 16 18 19c11 4 19-2 24-6s8-14 8-14l-2-2z" fill="#f46a2f"/><path d="m116 316 7 2s-2 7 4 10 9 0 10-2 1-7 1-7h8s0 8 3 10 8 3 10-2 0-8 0-8l9-4-2-2h-46z" fill="#fff"/><path d="M147 323c0-2-1-3-3-3s-3 1-3 3 1 3 3 3 3-1 3-3" fill="#fddd04"/><path d="M148 323c0-1-1-2-2-2s-2 1-2 2 1 2 2 2 2-1 2-2" fill="#391913"/><path d="M164 323c0-2-1-3-3-3s-3 1-3 3 1 3 3 3 3-1 3-3" fill="#fddd04"/><path d="M163 323c0-1-1-2-2-2s-2 1-2 2 1 2 2 2 2-1 2-2" fill="#391913"/><path d="M380 314v-26c-5-.2-8-2-8-4h-47c.4.5.6 1.1.6 1.7 0 2.2-2.7 4-6.2 4.2v24z" fill="#f8a37b"/><path d="M380 314l-8 10-61 .2 8-10z" fill="#83331b"/><path d="M345 310c-1 .5-3 2-2 4l.5.6h-4c.5-1.2 2.4-2.6 2.4-2.6s.2-.3 1-1c.6-.3 1.3-.6 1.8-.7m12 0c.5.2 1.2.6 1.7 1.2.9.9 1 2.1 1 2.1l.6 1h-2.4c.2-.1.3-.3.5-.6.9-1.6-.5-3.1-1.4-3.7m-11 0c.5.1 1.5.2 2.5.5 1.5.5 2.3 1.6 2.3 1.6s1.6-1 3.8-1.4c.7-.1 1.2-.2 1.5-.2 0 .7.2 1.5.2 1.5s.4 1.3 1 1.7h-13c.6-.4 1-1.7 1-1.7s.3-1.1.3-2" fill="#da845d"/><path d="M372 336s-7 9-22 7c-15-2-20-21-20-21l6-8h36z" fill="#ef5d22"/><path d="m394 314 2 3s-8 16-18 19c-11 4-19-2-24-6s-8-14-8-14l2-2z" fill="#f46a2f"/><path d="m396 316-7 2s2 7-4 10-9 0-10-2-1-7-1-7h-8s0 8-3 10-8 3-10-2 0-8 0-8l-9-4 2-2h46z" fill="#fff"/><path d="M365 323c0-2 1-3 3-3s3 1 3 3-1 3-3 3-3-1-3-3" fill="#fddd04"/><path d="M364 323c0-1 1-2 2-2s2 1 2 2-1 2-2 2-2-1-2-2" fill="#391913"/><path d="M348 323c0-2 1-3 3-3s3 1 3 3-1 3-3 3-3-1-3-3" fill="#fddd04"/><path d="M349 323c0-1 1-2 2-2s2 1 2 2-1 2-2 2-2-1-2-2" fill="#391913"/></svg>{%- endcapture -%}
 
+{% capture servarr_footer %}
+<div class="title_bar">
+  <span class="title">
+    <span class="app-logo">
+      {% case app_type %}
+        {% when "sonarr" %}{{ logo_sonarr }}
+        {% when "radarr" %}{{ logo_radarr }}
+        {% when "lidarr" %}{{ logo_lidarr }}
+        {% when "readarr" %}{{ logo_readarr }}
+        {% when "prowlarr" %}{{ logo_prowlarr }}
+      {% endcase %}
+    </span>
+    {{ app_name | default: "Servarr" | escape }}
+  </span>
+  <span class="instance">
+    {% if show_health == "yes" and health.status %}{{ health.status | capitalize | escape }}{% endif %}
+    {% if last_updated %}{{ last_updated | date: "%s" | plus: trmnl.user.utc_offset | date: "%H:%M" }}{% endif %}
+  </span>
+</div>
+{% endcapture %}
+
+{% capture library %}
+  {% case app_type %}
+    {% when "sonarr" %}
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_tv }}</span>
+        <span class="servarr-stat-value">{{ stats.total_series | default: "0" }}</span>
+        <span class="servarr-stat-label">Series</span>
+      </div>
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_film }}</span>
+        <span class="servarr-stat-value">{{ stats.total_episodes | default: "0" }}</span>
+        <span class="servarr-stat-label">Episodes</span>
+      </div>
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_hdd }}</span>
+        <span class="servarr-stat-value">{{ stats.episodes_on_disk | default: "0" }}</span>
+        <span class="servarr-stat-label">On Disk</span>
+      </div>
+      {% if show_wanted == "yes" %}
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_search }}</span>
+        <span class="servarr-stat-value">{{ stats.monitored_missing | default: "0" }}</span>
+        <span class="servarr-stat-label">Wanted</span>
+      </div>
+      {% endif %}
+      {% if show_library_size == "yes" and stats.library_size_formatted %}
+      <div class="servarr-stat-box servarr-stat-full">
+        <span class="servarr-stat-icon">{{ icon_database }}</span>
+        <span class="servarr-stat-value">{{ stats.library_size_formatted }}</span>
+        <span class="servarr-stat-label">Size</span>
+      </div>
+      {% endif %}
+
+    {% when "radarr" %}
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_film }}</span>
+        <span class="servarr-stat-value">{{ stats.total_movies | default: "0" }}</span>
+        <span class="servarr-stat-label">Movies</span>
+      </div>
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_hdd }}</span>
+        <span class="servarr-stat-value">{{ stats.movies_on_disk | default: "0" }}</span>
+        <span class="servarr-stat-label">On Disk</span>
+      </div>
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_search }}</span>
+        <span class="servarr-stat-value">{{ stats.movies_missing | default: "0" }}</span>
+        <span class="servarr-stat-label">Missing</span>
+      </div>
+      {% if show_wanted == "yes" %}
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_search }}</span>
+        <span class="servarr-stat-value">{{ stats.monitored_missing | default: "0" }}</span>
+        <span class="servarr-stat-label">Wanted</span>
+      </div>
+      {% endif %}
+      {% if show_library_size == "yes" and stats.library_size_formatted %}
+      <div class="servarr-stat-box servarr-stat-full">
+        <span class="servarr-stat-icon">{{ icon_database }}</span>
+        <span class="servarr-stat-value">{{ stats.library_size_formatted }}</span>
+        <span class="servarr-stat-label">Size</span>
+      </div>
+      {% endif %}
+
+    {% when "lidarr" %}
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_user }}</span>
+        <span class="servarr-stat-value">{{ stats.total_artists | default: "0" }}</span>
+        <span class="servarr-stat-label">Artists</span>
+      </div>
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_disc }}</span>
+        <span class="servarr-stat-value">{{ stats.total_albums | default: "0" }}</span>
+        <span class="servarr-stat-label">Albums</span>
+      </div>
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_music }}</span>
+        <span class="servarr-stat-value">{{ stats.total_tracks | default: "0" }}</span>
+        <span class="servarr-stat-label">Tracks</span>
+      </div>
+      {% if show_wanted == "yes" %}
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_search }}</span>
+        <span class="servarr-stat-value">{{ stats.monitored_missing | default: "0" }}</span>
+        <span class="servarr-stat-label">Wanted</span>
+      </div>
+      {% endif %}
+      {% if show_library_size == "yes" and stats.library_size_formatted %}
+      <div class="servarr-stat-box servarr-stat-full">
+        <span class="servarr-stat-icon">{{ icon_database }}</span>
+        <span class="servarr-stat-value">{{ stats.library_size_formatted }}</span>
+        <span class="servarr-stat-label">Size</span>
+      </div>
+      {% endif %}
+
+    {% when "readarr" %}
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_user }}</span>
+        <span class="servarr-stat-value">{{ stats.total_authors | default: "0" }}</span>
+        <span class="servarr-stat-label">Authors</span>
+      </div>
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_book }}</span>
+        <span class="servarr-stat-value">{{ stats.total_books | default: "0" }}</span>
+        <span class="servarr-stat-label">Books</span>
+      </div>
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_hdd }}</span>
+        <span class="servarr-stat-value">{{ stats.books_on_disk | default: "0" }}</span>
+        <span class="servarr-stat-label">On Disk</span>
+      </div>
+      {% if show_wanted == "yes" %}
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_search }}</span>
+        <span class="servarr-stat-value">{{ stats.monitored_missing | default: "0" }}</span>
+        <span class="servarr-stat-label">Wanted</span>
+      </div>
+      {% endif %}
+      {% if show_library_size == "yes" and stats.library_size_formatted %}
+      <div class="servarr-stat-box servarr-stat-full">
+        <span class="servarr-stat-icon">{{ icon_database }}</span>
+        <span class="servarr-stat-value">{{ stats.library_size_formatted }}</span>
+        <span class="servarr-stat-label">Size</span>
+      </div>
+      {% endif %}
+
+    {% when "prowlarr" %}
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_list }}</span>
+        <span class="servarr-stat-value">{{ stats.total_indexers | default: "0" }}</span>
+        <span class="servarr-stat-label">Indexers</span>
+      </div>
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_check }}</span>
+        <span class="servarr-stat-value">{{ stats.enabled_indexers | default: "0" }}</span>
+        <span class="servarr-stat-label">Enabled</span>
+      </div>
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_download }}</span>
+        <span class="servarr-stat-value">{{ stats.total_grabs | default: "0" }}</span>
+        <span class="servarr-stat-label">Grabs</span>
+      </div>
+      <div class="servarr-stat-box">
+        <span class="servarr-stat-icon">{{ icon_search }}</span>
+        <span class="servarr-stat-value">{{ stats.total_queries | default: "0" }}</span>
+        <span class="servarr-stat-label">Queries</span>
+      </div>
+
+    {% else %}
+      <div class="servarr-empty" style="grid-column: span 2;">No stats</div>
+  {% endcase %}
+{% endcapture %}
+
+{% comment %} Radarr history is newest first. Older collectors send only title and year. {% endcomment %}
+{% assign seen = "|" %}
+{% assign recent_count = 0 %}
+{% capture recent_rows %}
+  {% for item in recently_added.items %}
+    {% if app_type == "radarr" %}
+      {% if item.media_id != blank and item.media_id %}
+        {% assign key = item.media_id | prepend: "id:" %}
+      {% else %}
+        {% assign key = item.title | strip | downcase | prepend: "title:" %}
+      {% endif %}
+      {% assign token = key | url_encode | prepend: "|" | append: "|" %}
+      {% if seen contains token %}{% continue %}{% endif %}
+      {% assign seen = seen | append: token %}
+    {% endif %}
+    {% assign recent_count = recent_count | plus: 1 %}
+    {% if recent_count <= max_recently_added_items %}
+      <div class="sv-row">
+        <span>{{ item.title | escape }}</span>
+        <small>{{ item.time_ago | escape }}</small>
+      </div>
+    {% endif %}
+  {% endfor %}
+  {% if recent_count == 0 %}<div class="sv-row">Nothing recent</div>{% endif %}
+{% endcapture %}
+{% unless app_type == "radarr" %}
+  {% assign recent_count = recently_added.count | default: recent_count %}
+{% endunless %}
+
+{% capture dashboard %}
+<div class="sv">
+  <div class="sv-body">
+    {% if show_queue == "yes" or show_recently_added == "yes" or show_calendar == "yes" %}
+    <div class="sv-panels">
+    {% if show_queue == "yes" %}
+      <div class="sv-panel">
+        <div class="sv-heading">Queue <b>{{ queue.count | default: 0 }}</b></div>
+        <div class="sv-rows">
+          {% for item in queue.items limit: max_queue %}
+            {% assign progress = item.progress | default: 0 | at_least: 0 | at_most: 100 %}
+            <div class="sv-row">
+              <span>{{ item.title | escape }}</span>
+              <small>
+                <span class="sv-detail">{% if show_quality == "yes" %}{{ item.quality | escape }}{% endif %}</span>
+                {% if show_eta == "yes" %}{{ item.eta | escape }}{% endif %}
+                {{ progress }}%
+              </small>
+              <i style="width: {{ progress }}%"></i>
+            </div>
+          {% else %}
+            <div class="sv-row">Queue empty</div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% if show_recently_added == "yes" %}
+      <div class="sv-panel">
+        <div class="sv-heading">Recent <b>{{ recent_count }}</b></div>
+        <div class="sv-rows">{{ recent_rows }}</div>
+      </div>
+    {% endif %}
+    {% if show_calendar == "yes" %}
+      <div class="sv-panel">
+        <div class="sv-heading">Upcoming <b>{{ calendar.count | default: 0 }}</b></div>
+        <div class="sv-rows">
+          {% for item in calendar.items limit: max_calendar_items %}
+            <div class="sv-row">
+              <span>{{ item.title | escape }}</span>
+              <small>
+                {% if date_format == "relative" and item.days_until == 0 %}Today
+                {% elsif date_format == "relative" and item.days_until == 1 %}Tomorrow
+                {% elsif date_format == "full" %}{{ item.air_date | date: "%B %d" }}
+                {% else %}{{ item.air_date | date: "%b %d" }}{% endif %}
+                {% if item.air_date_time %}{{ item.air_date_time | date: "%s" | plus: trmnl.user.utc_offset | date: "%H:%M" }}{% endif %}
+                {% if show_network == "yes" %}<span class="sv-detail">{{ item.network | escape }}</span>{% endif %}
+              </small>
+            </div>
+          {% else %}
+            <div class="sv-row">No releases</div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    </div>
+    {% endif %}
+    {% if show_stats == "yes" %}<div class="sv-stats">{{ library }}</div>{% endif %}
+    {% if show_stats != "yes" and show_calendar != "yes" and show_queue != "yes" and show_recently_added != "yes" %}
+      <div>Enable a section in plugin settings</div>
+    {% endif %}
+  </div>
+</div>
+{% endcapture %}
+
 <style>
-  /* ===== APP LOGO ===== */
-  .app-logo {
-    display: inline-flex;
-    align-items: center;
-    margin-right: 6px;
-    vertical-align: middle;
-  }
-  .app-logo svg {
-    height: 20px;
-    width: auto;
-  }
-  /* ===== DASHBOARD STYLES ===== */
-  .servarr-full {
+  .app-logo svg { width: 20px; height: 20px; vertical-align: middle; }
+  .sv { flex: 1; min-height: 0; container: servarr / size; }
+  .sv-body {
     display: flex;
-    flex-direction: row;
-    gap: 12px;
-    padding: 16px;
-    height: 430px;
+    flex-direction: column;
+    height: 100%;
     box-sizing: border-box;
+    padding: 1.5cqmin;
+    gap: 2cqmin;
+    font: 600 clamp(15px, 2.2cqw, 28px)/1.15 sans-serif;
   }
-  .servarr-col {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    overflow: hidden;
-    flex: 1;
-    min-width: 0;
-  }
-  /* When all 3 columns visible: queue=fixed, middle=flex, library=fixed */
-  .servarr-full--cols-3 .servarr-col--queue {
-    flex: 0 0 230px;
-  }
-  .servarr-full--cols-3 .servarr-col--upcoming {
-    flex: 1;
-  }
-  .servarr-full--cols-3 .servarr-col--library {
-    flex: 0 0 180px;
-  }
-  /* When 2 columns: expand to fill space */
-  .servarr-full--cols-2 .servarr-col--queue {
-    flex: 2;
-  }
-  .servarr-full--cols-2 .servarr-col--upcoming {
-    flex: 3;
-  }
-  .servarr-full--cols-2 .servarr-col--library {
-    flex: 2;
-  }
-  /* When 1 column: full width */
-  .servarr-full--cols-1 .servarr-col {
-    flex: 1;
-  }
-  /* Adjust item widths for wider columns */
-  .servarr-full--cols-2 .servarr-item-title,
-  .servarr-full--cols-1 .servarr-item-title {
-    max-width: 100%;
-  }
-  .servarr-full--cols-1 .servarr-stats-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .servarr-full--cols-1 .servarr-stat-full {
-    grid-column: span 4;
-  }
-  .servarr-card {
-    background: white;
-    border: 3px solid black;
-    border-radius: 8px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    height: 100%;
-    overflow: hidden;
-  }
-  .servarr-header {
+  .sv-panels { display: flex; flex: 1; min-height: 0; gap: inherit; }
+  .sv-panel { display: flex; flex: 1; flex-direction: column; min-height: 0; min-width: 0; }
+  .sv-heading {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    padding-bottom: 6px;
-    border-bottom: 1px dashed #ccc;
+    border-bottom: 2px solid;
+    padding-bottom: 3px;
+    font-weight: 800;
   }
-  .servarr-header-title {
-    font-family: 'DepartureMono', monospace;
-    font-size: 18px;
-    font-weight: bold;
-  }
-  .servarr-badge {
-    font-family: 'DepartureMono', monospace;
-    font-size: 12px;
-    background: #e5e5e5;
-    padding: 2px 6px;
-    border-radius: 4px;
-  }
-  .servarr-content {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1;
-    justify-content: flex-start;
-  }
-  .servarr-item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .servarr-item-title {
-    font-family: 'DepartureMono', monospace;
-    font-size: 14px;
-    font-weight: bold;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .servarr-item-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-family: 'DepartureMono', monospace;
-    font-size: 11px;
-    color: #333;
-  }
-  .servarr-progress {
-    width: 100%;
-    height: 4px;
-    background: #e5e5e5;
-    border-radius: 2px;
-  }
-  .servarr-progress-bar {
-    height: 100%;
-    background: black;
-    border-radius: 2px;
-  }
-  .servarr-stats-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    flex: 1;
-  }
-  .servarr-stat-box {
-    border: 2px solid black;
-    border-radius: 6px;
-    padding: 6px 4px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-  }
-  .servarr-stat-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .servarr-stat-value {
-    font-family: 'DepartureMono', monospace;
-    font-size: 20px;
-    font-weight: bold;
-    line-height: 1;
-  }
-  .servarr-stat-label {
-    font-family: 'DepartureMono', monospace;
-    font-size: 10px;
-    color: #333;
-  }
-  .servarr-stat-full {
-    grid-column: span 2;
-  }
-  .servarr-empty {
-    font-family: 'DepartureMono', monospace;
-    font-size: 12px;
-    color: #666;
-    text-align: center;
-  }
-  .servarr-col--split {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .servarr-card--half {
+  .sv-heading b { background: black; color: white; padding: 0 6px; border-radius: 4px; }
+  /* Wrap whole rows into an invisible second column instead of clipping a title. */
+  .sv-rows {
     flex: 1;
     min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-flow: column wrap;
+    align-content: flex-start;
+    overflow: hidden;
+  }
+  .sv-row {
+    position: relative;
+    box-sizing: border-box;
+    flex: none;
+    width: 100%;
+    padding: .48em 0;
+    border-bottom: 1px solid #999;
+  }
+  .sv-row > span, .sv-row small {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .sv-row small { font-size: .85em; font-weight: 500; }
+  .sv-row i { position: absolute; bottom: 0; left: 0; height: 3px; background: black; }
+  .sv-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    text-align: center;
+    border-top: 2px solid;
+    padding: .4em 0;
+  }
+  .sv-stats:only-child { flex: 1; flex-wrap: wrap; border: 0; font-size: 1.4em; }
+  .sv .servarr-stat-value { font-size: 1.18em; font-weight: 800; }
+  .sv .servarr-stat-label { display: block; font-size: .85em; }
+  @container servarr (width >= 650px) and (height >= 360px) {
+    .sv-row > span {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+  }
+  @container servarr (width < 650px) {
+    .sv-body { gap: 5px; }
+    .sv-panels { flex-direction: column; }
+    .sv-row { display: flex; justify-content: space-between; gap: 5px; padding: .3em 0; }
+    .sv-row small { flex: none; max-width: 48%; }
+    .sv-detail, .sv-stats:not(:only-child) .servarr-stat-icon { display: none; }
+    .sv-stats:not(:only-child) { font-size: 13px; padding: 3px 0; }
   }
 
   /* ===== CALENDAR STYLES ===== */
   .calendar-container {
     padding: 12px;
-    height: 430px;
+    flex: 1;
+    min-height: 0;
     box-sizing: border-box;
   }
   .calendar-card {
@@ -676,302 +825,6 @@
 </div>
 
 {% else %}
-<!-- ===== DASHBOARD VIEW (Default) ===== -->
-<div class="servarr-full servarr-full--cols-{{ col_count }}">
-
-  <!-- Queue Column -->
-  {% if show_queue == "yes" %}
-  <div class="servarr-col servarr-col--queue">
-    <div class="servarr-card">
-      <div class="servarr-header">
-        <span class="servarr-header-title">Queue</span>
-        <span class="servarr-badge">{{ queue.count | default: 0 }}</span>
-      </div>
-      <div class="servarr-content">
-        {% if queue.items and queue.items.size > 0 %}
-          {% for item in queue.items limit: max_queue %}
-            <div class="servarr-item">
-              <div class="servarr-item-title">{{ item.title | truncate: 28 }}</div>
-              <div class="servarr-item-meta">
-                {% if show_quality == "yes" %}<span>{{ item.quality }}</span>{% endif %}
-                {% if show_eta == "yes" %}<span>{{ item.eta }}</span>{% endif %}
-              </div>
-              <div class="servarr-progress">
-                <div class="servarr-progress-bar" style="width: {{ item.progress | default: 0 }}%;"></div>
-              </div>
-            </div>
-          {% endfor %}
-          {% assign remaining = queue.count | minus: max_queue %}
-          {% if remaining > 0 %}
-            <div class="servarr-empty">+{{ remaining }} more</div>
-          {% endif %}
-        {% else %}
-          <div class="servarr-empty">Queue empty</div>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-  {% endif %}
-
-  <!-- Middle Column: Recently Added + Upcoming -->
-  {% if show_recently_added == "yes" or show_calendar == "yes" %}
-  <div class="servarr-col servarr-col--upcoming{% if show_recently_added == "yes" and show_calendar == "yes" %} servarr-col--split{% endif %}">
-
-    {% if show_recently_added == "yes" %}
-    <div class="servarr-card{% if show_calendar == "yes" %} servarr-card--half{% endif %}">
-      <div class="servarr-header">
-        <span class="servarr-header-title">Recently Added</span>
-        <span class="servarr-badge">{{ recently_added.count | default: 0 }}</span>
-      </div>
-      <div class="servarr-content">
-        {% if recently_added.items and recently_added.items.size > 0 %}
-          {% for item in recently_added.items limit: max_recently_added_items %}
-            <div class="servarr-item">
-              <div class="servarr-item-title">{{ item.title | truncate: 35 }}</div>
-              <div class="servarr-item-meta">
-                <span>{{ item.time_ago }}</span>
-              </div>
-            </div>
-          {% endfor %}
-          {% assign remaining_added = recently_added.count | minus: max_recently_added_items %}
-          {% if remaining_added > 0 %}
-            <div class="servarr-empty">+{{ remaining_added }} more</div>
-          {% endif %}
-        {% else %}
-          <div class="servarr-empty">Nothing recent</div>
-        {% endif %}
-      </div>
-    </div>
-    {% endif %}
-
-    {% if show_calendar == "yes" %}
-    <div class="servarr-card{% if show_recently_added == "yes" %} servarr-card--half{% endif %}">
-      <div class="servarr-header">
-        <span class="servarr-header-title">Upcoming</span>
-        <span class="servarr-badge">{{ calendar.count | default: 0 }}</span>
-      </div>
-      <div class="servarr-content">
-        {% if calendar.items and calendar.items.size > 0 %}
-          {% for item in calendar.items limit: max_calendar_items %}
-            <div class="servarr-item">
-              <div class="servarr-item-title">{{ item.title | truncate: 35 }}</div>
-              <div class="servarr-item-meta">
-                <span>
-                  {% case date_format %}
-                    {% when "relative" %}
-                      {% if item.days_until == 0 %}Today{% elsif item.days_until == 1 %}Tomorrow{% else %}{{ item.air_date | date: "%b %d" }}{% endif %}
-                    {% when "short" %}
-                      {{ item.air_date | date: "%b %d" }}
-                    {% when "full" %}
-                      {{ item.air_date | date: "%B %d" }}
-                    {% else %}
-                      {% if item.days_until == 0 %}Today{% elsif item.days_until == 1 %}Tomorrow{% else %}{{ item.air_date | date: "%b %d" }}{% endif %}
-                  {% endcase %}
-                  {% if item.air_date_time %} {{ item.air_date_time | date: "%s" | plus: trmnl.user.utc_offset | date: "%H:%M" }}{% endif %}
-                </span>
-                {% if show_network == "yes" and item.network %}
-                  <span>{{ item.network }}</span>
-                {% endif %}
-              </div>
-            </div>
-          {% endfor %}
-          {% assign remaining_cal = calendar.count | minus: max_calendar_items %}
-          {% if remaining_cal > 0 %}
-            <div class="servarr-empty">+{{ remaining_cal }} more</div>
-          {% endif %}
-        {% else %}
-          <div class="servarr-empty">Nothing scheduled</div>
-        {% endif %}
-      </div>
-    </div>
-    {% endif %}
-
-  </div>
-  {% endif %}
-
-  <!-- Library Column -->
-  {% if show_stats == "yes" %}
-  <div class="servarr-col servarr-col--library">
-    <div class="servarr-card">
-      <div class="servarr-header">
-        <span class="servarr-header-title">Library</span>
-        {% if show_health == "yes" and health.status %}
-          <span class="servarr-badge">{{ health.status | capitalize }}</span>
-        {% endif %}
-      </div>
-      <div class="servarr-content">
-        <div class="servarr-stats-grid">
-          {% case app_type %}
-            {% when "sonarr" %}
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_tv }}</span>
-                <span class="servarr-stat-value">{{ stats.total_series | default: "0" }}</span>
-                <span class="servarr-stat-label">Series</span>
-              </div>
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_film }}</span>
-                <span class="servarr-stat-value">{{ stats.total_episodes | default: "0" }}</span>
-                <span class="servarr-stat-label">Episodes</span>
-              </div>
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_hdd }}</span>
-                <span class="servarr-stat-value">{{ stats.episodes_on_disk | default: "0" }}</span>
-                <span class="servarr-stat-label">On Disk</span>
-              </div>
-              {% if show_wanted == "yes" %}
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_search }}</span>
-                <span class="servarr-stat-value">{{ stats.monitored_missing | default: "0" }}</span>
-                <span class="servarr-stat-label">Wanted</span>
-              </div>
-              {% endif %}
-              {% if show_library_size == "yes" and stats.library_size_formatted %}
-              <div class="servarr-stat-box servarr-stat-full">
-                <span class="servarr-stat-icon">{{ icon_database }}</span>
-                <span class="servarr-stat-value">{{ stats.library_size_formatted }}</span>
-                <span class="servarr-stat-label">Size</span>
-              </div>
-              {% endif %}
-
-            {% when "radarr" %}
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_film }}</span>
-                <span class="servarr-stat-value">{{ stats.total_movies | default: "0" }}</span>
-                <span class="servarr-stat-label">Movies</span>
-              </div>
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_hdd }}</span>
-                <span class="servarr-stat-value">{{ stats.movies_on_disk | default: "0" }}</span>
-                <span class="servarr-stat-label">On Disk</span>
-              </div>
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_search }}</span>
-                <span class="servarr-stat-value">{{ stats.movies_missing | default: "0" }}</span>
-                <span class="servarr-stat-label">Missing</span>
-              </div>
-              {% if show_wanted == "yes" %}
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_search }}</span>
-                <span class="servarr-stat-value">{{ stats.monitored_missing | default: "0" }}</span>
-                <span class="servarr-stat-label">Wanted</span>
-              </div>
-              {% endif %}
-              {% if show_library_size == "yes" and stats.library_size_formatted %}
-              <div class="servarr-stat-box servarr-stat-full">
-                <span class="servarr-stat-icon">{{ icon_database }}</span>
-                <span class="servarr-stat-value">{{ stats.library_size_formatted }}</span>
-                <span class="servarr-stat-label">Size</span>
-              </div>
-              {% endif %}
-
-            {% when "lidarr" %}
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_user }}</span>
-                <span class="servarr-stat-value">{{ stats.total_artists | default: "0" }}</span>
-                <span class="servarr-stat-label">Artists</span>
-              </div>
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_disc }}</span>
-                <span class="servarr-stat-value">{{ stats.total_albums | default: "0" }}</span>
-                <span class="servarr-stat-label">Albums</span>
-              </div>
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_music }}</span>
-                <span class="servarr-stat-value">{{ stats.total_tracks | default: "0" }}</span>
-                <span class="servarr-stat-label">Tracks</span>
-              </div>
-              {% if show_wanted == "yes" %}
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_search }}</span>
-                <span class="servarr-stat-value">{{ stats.monitored_missing | default: "0" }}</span>
-                <span class="servarr-stat-label">Wanted</span>
-              </div>
-              {% endif %}
-              {% if show_library_size == "yes" and stats.library_size_formatted %}
-              <div class="servarr-stat-box servarr-stat-full">
-                <span class="servarr-stat-icon">{{ icon_database }}</span>
-                <span class="servarr-stat-value">{{ stats.library_size_formatted }}</span>
-                <span class="servarr-stat-label">Size</span>
-              </div>
-              {% endif %}
-
-            {% when "readarr" %}
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_user }}</span>
-                <span class="servarr-stat-value">{{ stats.total_authors | default: "0" }}</span>
-                <span class="servarr-stat-label">Authors</span>
-              </div>
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_book }}</span>
-                <span class="servarr-stat-value">{{ stats.total_books | default: "0" }}</span>
-                <span class="servarr-stat-label">Books</span>
-              </div>
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_hdd }}</span>
-                <span class="servarr-stat-value">{{ stats.books_on_disk | default: "0" }}</span>
-                <span class="servarr-stat-label">On Disk</span>
-              </div>
-              {% if show_wanted == "yes" %}
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_search }}</span>
-                <span class="servarr-stat-value">{{ stats.monitored_missing | default: "0" }}</span>
-                <span class="servarr-stat-label">Wanted</span>
-              </div>
-              {% endif %}
-              {% if show_library_size == "yes" and stats.library_size_formatted %}
-              <div class="servarr-stat-box servarr-stat-full">
-                <span class="servarr-stat-icon">{{ icon_database }}</span>
-                <span class="servarr-stat-value">{{ stats.library_size_formatted }}</span>
-                <span class="servarr-stat-label">Size</span>
-              </div>
-              {% endif %}
-
-            {% when "prowlarr" %}
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_list }}</span>
-                <span class="servarr-stat-value">{{ stats.total_indexers | default: "0" }}</span>
-                <span class="servarr-stat-label">Indexers</span>
-              </div>
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_check }}</span>
-                <span class="servarr-stat-value">{{ stats.enabled_indexers | default: "0" }}</span>
-                <span class="servarr-stat-label">Enabled</span>
-              </div>
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_download }}</span>
-                <span class="servarr-stat-value">{{ stats.total_grabs | default: "0" }}</span>
-                <span class="servarr-stat-label">Grabs</span>
-              </div>
-              <div class="servarr-stat-box">
-                <span class="servarr-stat-icon">{{ icon_search }}</span>
-                <span class="servarr-stat-value">{{ stats.total_queries | default: "0" }}</span>
-                <span class="servarr-stat-label">Queries</span>
-              </div>
-
-            {% else %}
-              <div class="servarr-empty" style="grid-column: span 2;">No stats</div>
-          {% endcase %}
-        </div>
-      </div>
-    </div>
-  </div>
-  {% endif %}
-
-</div>
+  {{ dashboard }}
 {% endcase %}
-
-<div class="title_bar">
-  <span class="title">
-    <span class="app-logo">
-      {% case app_type %}
-        {% when "sonarr" %}{{ logo_sonarr }}
-        {% when "radarr" %}{{ logo_radarr }}
-        {% when "lidarr" %}{{ logo_lidarr }}
-        {% when "readarr" %}{{ logo_readarr }}
-        {% when "prowlarr" %}{{ logo_prowlarr }}
-      {% endcase %}
-    </span>
-    {{ app_name | default: "Servarr" }}
-  </span>
-  <span class="instance">{{ last_updated | date: "%s" | plus: trmnl.user.utc_offset | date: "%Y-%m-%d %H:%M" }} {{ timezone }}</span>
-</div>
+{{ servarr_footer }}

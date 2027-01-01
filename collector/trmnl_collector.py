@@ -482,18 +482,36 @@ class ServarrCollector:
         if not data or not data.get('records'):
             return {'count': 0, 'items': []}
 
-        # Filter for downloadFolderImported events
-        imported = [r for r in data['records'] if r.get('eventType') == 'downloadFolderImported'][:10]
+        imported = [r for r in data['records'] if r.get('eventType') == 'downloadFolderImported']
 
         items = []
         now = datetime.now()
+
+        if app_type == 'radarr':
+            # History is newest first. Upgrades have new event IDs but the same movie ID.
+            seen = set()
+            for record in imported:
+                item = self._format_recently_added_item(record, app_type, now)
+                movie_id = record.get('movieId') or (record.get('movie') or {}).get('id')
+                if movie_id:
+                    item['media_id'] = str(movie_id)
+                    key = ('id', item['media_id'])
+                else:
+                    key = ('title', (item['title'] or '').strip().casefold())
+                if key in seen:
+                    continue
+                seen.add(key)
+                items.append(item)
+                if len(items) == 10:
+                    break
+            return {'count': len(items), 'items': items}
 
         for record in imported[:6]:
             item = self._format_recently_added_item(record, app_type, now)
             if item:
                 items.append(item)
 
-        return {'count': len(imported), 'items': items}
+        return {'count': min(len(imported), 10), 'items': items}
 
     def _format_recently_added_item(self, record: Dict, app_type: str, now: datetime) -> Dict[str, Any]:
         """Format a recently added record."""

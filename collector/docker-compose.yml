@@ -17,7 +17,7 @@ services:
   # Single container handles ALL your Servarr instances
   # Just define them in config.yaml
   trmnl-collector:
-    image: ghcr.io/pythcon/trmnl-servarr-collector:latest
+    build: .
     container_name: trmnl-collector
     restart: unless-stopped
     volumes:

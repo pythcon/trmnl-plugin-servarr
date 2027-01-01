@@ -1,5 +1,9 @@
 # TRMNL Servarr Dashboard
 
+For the large display, paste [src/full.liquid](src/full.liquid) into the Full tab of your private TRMNL plugin. Leave Shared and the smaller layouts unchanged.
+
+Recent keeps the newest Radarr import for each movie. With the original collector, the template matches titles including the release year. The collector in this fork uses movie IDs and filters the last 50 history events before sending up to 10 distinct movies.
+
 A beautiful dashboard for your Servarr media stack on TRMNL e-ink displays. Monitor download queues, upcoming releases, recently added content, and library statistics from Sonarr, Radarr, Lidarr, Readarr, or Prowlarr.
 
 ![Servarr Dashboard](https://raw.githubusercontent.com/pythcon/trmnl-plugin-servarr/master/assets/trmnl-plugin-servarr2.png)
@@ -30,15 +34,9 @@ A beautiful dashboard for your Servarr media stack on TRMNL e-ink displays. Moni
 The collector fetches data from your Servarr apps and sends it to TRMNL. Run it with Docker:
 
 ```bash
-# Create a directory for the collector
-mkdir trmnl-servarr && cd trmnl-servarr
-
-# Download the required files
-curl -O https://raw.githubusercontent.com/pythcon/trmnl-plugin-servarr/master/collector/docker-compose.yml
-curl -O https://raw.githubusercontent.com/pythcon/trmnl-plugin-servarr/master/collector/config.example.yaml
-
-# Create your config from the example
-cp config.example.yaml config.yaml
+# From the root of this fork
+cd collector
+cp -n config.example.yaml config.yaml
 ```
 
 ### 3. Configure Your Servarr Instances
@@ -63,7 +61,7 @@ instances:
 ### 4. Start the Collector
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
 That's it! The collector will now send data to your TRMNL device every 15 minutes.
