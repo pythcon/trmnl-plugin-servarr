@@ -1,5 +1,5 @@
 {% comment %}
-  Full Layout (800x480) - Servarr Dashboard
+  Full Layout - Servarr Dashboard
   Supports: Dashboard mode (3-column) and Calendar modes (Daily, Weekly, Monthly)
   Supports: Sonarr, Radarr, Lidarr, Readarr, Prowlarr
 {% endcomment %}
@@ -66,7 +66,9 @@
     flex-direction: row;
     gap: 12px;
     padding: 16px;
-    height: 430px;
+    flex: 1;
+    min-height: 0;
+    container-type: inline-size;
     box-sizing: border-box;
   }
   .servarr-col {
@@ -77,15 +79,15 @@
     flex: 1;
     min-width: 0;
   }
-  /* When all 3 columns visible: queue=fixed, middle=flex, library=fixed */
+  /* Keep the original minimum widths while letting the side columns grow. */
   .servarr-full--cols-3 .servarr-col--queue {
-    flex: 0 0 230px;
+    flex: 0 0 max(230px, 23%);
   }
   .servarr-full--cols-3 .servarr-col--upcoming {
     flex: 1;
   }
   .servarr-full--cols-3 .servarr-col--library {
-    flex: 0 0 180px;
+    flex: 0 0 max(180px, 18%);
   }
   /* When 2 columns: expand to fill space */
   .servarr-full--cols-2 .servarr-col--queue {
@@ -120,7 +122,8 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    height: 100%;
+    flex: 1;
+    min-height: 0;
     overflow: hidden;
   }
   .servarr-header {
@@ -132,12 +135,12 @@
   }
   .servarr-header-title {
     font-family: 'DepartureMono', monospace;
-    font-size: 18px;
+    font-size: clamp(18px, 1.8cqw, 34px);
     font-weight: bold;
   }
   .servarr-badge {
     font-family: 'DepartureMono', monospace;
-    font-size: 12px;
+    font-size: clamp(12px, 1.2cqw, 22px);
     background: #e5e5e5;
     padding: 2px 6px;
     border-radius: 4px;
@@ -156,7 +159,7 @@
   }
   .servarr-item-title {
     font-family: 'DepartureMono', monospace;
-    font-size: 14px;
+    font-size: clamp(14px, 1.4cqw, 26px);
     font-weight: bold;
     white-space: nowrap;
     overflow: hidden;
@@ -167,7 +170,7 @@
     justify-content: space-between;
     align-items: center;
     font-family: 'DepartureMono', monospace;
-    font-size: 11px;
+    font-size: clamp(11px, 1.1cqw, 20px);
     color: #333;
   }
   .servarr-progress {
@@ -204,13 +207,13 @@
   }
   .servarr-stat-value {
     font-family: 'DepartureMono', monospace;
-    font-size: 20px;
+    font-size: clamp(20px, 2cqw, 38px);
     font-weight: bold;
     line-height: 1;
   }
   .servarr-stat-label {
     font-family: 'DepartureMono', monospace;
-    font-size: 10px;
+    font-size: clamp(10px, 1cqw, 19px);
     color: #333;
   }
   .servarr-stat-full {
@@ -227,15 +230,11 @@
     flex-direction: column;
     gap: 8px;
   }
-  .servarr-card--half {
-    flex: 1;
-    min-height: 0;
-  }
-
   /* ===== CALENDAR STYLES ===== */
   .calendar-container {
     padding: 12px;
-    height: 430px;
+    flex: 1;
+    min-height: 0;
     box-sizing: border-box;
   }
   .calendar-card {
@@ -691,7 +690,7 @@
         {% if queue.items and queue.items.size > 0 %}
           {% for item in queue.items limit: max_queue %}
             <div class="servarr-item">
-              <div class="servarr-item-title">{{ item.title | truncate: 28 }}</div>
+              <div class="servarr-item-title">{{ item.title | escape }}</div>
               <div class="servarr-item-meta">
                 {% if show_quality == "yes" %}<span>{{ item.quality }}</span>{% endif %}
                 {% if show_eta == "yes" %}<span>{{ item.eta }}</span>{% endif %}
@@ -718,7 +717,7 @@
   <div class="servarr-col servarr-col--upcoming{% if show_recently_added == "yes" and show_calendar == "yes" %} servarr-col--split{% endif %}">
 
     {% if show_recently_added == "yes" %}
-    <div class="servarr-card{% if show_calendar == "yes" %} servarr-card--half{% endif %}">
+    <div class="servarr-card">
       <div class="servarr-header">
         <span class="servarr-header-title">Recently Added</span>
         <span class="servarr-badge">{{ recently_added.count | default: 0 }}</span>
@@ -727,7 +726,7 @@
         {% if recently_added.items and recently_added.items.size > 0 %}
           {% for item in recently_added.items limit: max_recently_added_items %}
             <div class="servarr-item">
-              <div class="servarr-item-title">{{ item.title | truncate: 35 }}</div>
+              <div class="servarr-item-title">{{ item.title | escape }}</div>
               <div class="servarr-item-meta">
                 <span>{{ item.time_ago }}</span>
               </div>
@@ -745,7 +744,7 @@
     {% endif %}
 
     {% if show_calendar == "yes" %}
-    <div class="servarr-card{% if show_recently_added == "yes" %} servarr-card--half{% endif %}">
+    <div class="servarr-card">
       <div class="servarr-header">
         <span class="servarr-header-title">Upcoming</span>
         <span class="servarr-badge">{{ calendar.count | default: 0 }}</span>
@@ -754,7 +753,7 @@
         {% if calendar.items and calendar.items.size > 0 %}
           {% for item in calendar.items limit: max_calendar_items %}
             <div class="servarr-item">
-              <div class="servarr-item-title">{{ item.title | truncate: 35 }}</div>
+              <div class="servarr-item-title">{{ item.title | escape }}</div>
               <div class="servarr-item-meta">
                 <span>
                   {% case date_format %}
